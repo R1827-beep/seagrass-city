@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>留言管理 · 海草床</title>
+<!-- 作者专用：未链接页面。留言数据走 CloudBase，须经 msgAdmin 云函数（密码校验）读取。 -->
+<style>
+  :root{color-scheme:dark;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:linear-gradient(180deg,#071412,#0a1c19);min-height:100vh;color:#d8e6de;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:24px 16px;}
+  .wrap{max-width:860px;margin:0 auto;}
+  h1{font-size:18px;color:#8fd8b8;letter-spacing:2px;margin-bottom:4px;}
+  .sub{font-size:12px;color:#6f8f80;margin-bottom:20px;}
+  .card{background:rgba(126,200,177,.07);border:1px solid rgba(126,200,177,.25);
+    border-radius:10px;padding:16px;margin-bottom:14px;}
+  .login input[type=password]{width:100%;padding:10px 12px;font-size:14px;border-radius:6px;
+    border:1px solid rgba(126,200,177,.4);background:rgba(0,0,0,.3);color:#d8e6de;margin:8px 0;}
+  button{font-family:inherit;}
+  .btn{padding:8px 18px;border-radius:6px;border:1px solid #12997a;cursor:pointer;
+    background:#12997a;color:#fff;font-size:13px;}
+  .btn.ghost{background:transparent;color:#8fd8b8;}
+  .btn.danger{background:transparent;border-color:#b0523f;color:#d98a77;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+  .msg{border-left:3px solid #12997a;}
+  .msg .head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+  .msg .nick{font-weight:700;color:#8fd8b8;font-size:14px;}
+  .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(126,200,177,.15);
+    color:#8fd8b8;margin-left:6px;}
+  .tag.bug{background:rgba(176,82,63,.2);color:#d98a77;}
+  .msg .time{font-size:11px;color:#6f8f80;}
+  .msg .text{font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin:6px 0;}
+  .msg .files{margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;}
+  .msg .files a{display:block;}
+  .msg .files img{max-width:180px;max-height:140px;border-radius:6px;border:1px solid rgba(126,200,177,.3);}
+  .msg .files .flink{font-size:12px;color:#7fb8e8;word-break:break-all;}
+  .msg .ua{font-size:10px;color:#5c7a6d;margin-top:8px;word-break:break-all;}
+  .msg .ops{margin-top:10px;}
+  #tip{font-size:12px;color:#d98a77;min-height:18px;margin:8px 0;}
+  #tip.ok{color:#8fd8b8;}
+  .pager{display:flex;justify-content:center;gap:10px;margin:16px 0;}
+  .pager span{font-size:12px;color:#6f8f80;align-self:center;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>✉️ 留言管理</h1>
+  <div class="sub">海草床退化模拟 · 作者专用（数据经云函数密码校验读取）</div>
+
+  <div id="loginCard" class="card login">
+    <div style="font-size:13px;color:#8fd8b8;margin-bottom:4px;">请输入管理密码</div>
+    <input id="pwd" type="password" placeholder="ADMIN_PWD" autocomplete="current-password">
+    <div id="tip"></div>
+    <button class="btn" id="loginBtn">进 入</button>
+  </div>
+
+  <div id="mainCard" class="hidden">
+    <div class="bar">
+      <div>共 <b id="total">0</b> 条留言</div>
+      <div>
+        <button class="btn ghost" id="refreshBtn">↻ 刷新</button>
+        <button class="btn ghost" id="logoutBtn">退出</button>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="pager">
+      <button class="btn ghost" id="prevBtn">‹ 上一页</button>
+      <span id="pageInfo"></span>
+      <button class="btn ghost" id="nextBtn">下一页 ›</button>
+    </div>
+  </div>
+</div>
+<script>
+const ENV_ID="";   /* 作者开通 CloudBase 后填入环境 ID（与游戏内一致） */
+const REGION="ap-shanghai";
+const SDK="https://static.cloudbase.net/cloudbase-js-sdk/2.28.8/cloudbase.full.js";
+const PAGE_SIZE=10;
+let pwd="",page=1,total=0,app=null;
+
+const $=id=>document.getElementById(id);
+const tip=(t,ok)=>{$("tip").textContent=t;$("tip").className=ok?"ok":"";};
+
+function loadSDK(){return new Promise((ok,no)=>{
+  if(window.cloudbase)return ok();
+  const s=document.createElement("script");s.src=SDK;s.async=true;
+  s.onload=()=>window.cloudbase?ok():no(new Error("SDK 未就绪"));
+  s.onerror=()=>no(new Error("SDK 加载失败"));
+  document.head.appendChild(s);
+  setTimeout(()=>no(new Error("SDK 加载超时")),12000);
+});}
+async function getApp(){
+  if(app)return app;
+  if(!ENV_ID)throw new Error("未配置 ENV_ID（编辑 admin.html 顶部常量）");
+  await loadSDK();
+  app=cloudbase.init({env:ENV_ID,region:REGION});
+  const auth=typeof app.auth==="function"?app.auth():app.auth;
+  let logged=false;
+  try{logged=!!(auth.hasLoginState&&await auth.hasLoginState());}catch(e){}
+  if(!logged){
+    const r=await auth.signInAnonymously();
+    if(r&&r.error)throw r.error;
+  }
+  return app;
+}
+function fmtTime(t){
+  try{return new Date(t).toLocaleString("zh-CN",{hour12:false});}catch(e){return String(t);}
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+async function loadList(){
+  tip("加载中…",true);
+  try{
+    const a=await getApp();
+    const res=await a.callFunction({name:"msgAdmin",data:{action:"list",pwd:pwd,page:page,pageSize:PAGE_SIZE}});
+    const d=res.result||{};
+    if(!d.ok){tip(d.err||"读取失败");return;}
+    total=d.total||0;
+    $("total").textContent=total;
+    $("pageInfo").textContent="第 "+page+" / "+Math.max(1,Math.ceil(total/PAGE_SIZE))+" 页";
+    $("list").innerHTML=(d.list||[]).map(m=>{
+      const files=(m.fileNames||[]).map((n,i)=>{
+        const u=(m.urls||[])[i];
+        if(!u)return "";
+        if(/\.(jpe?g|png|webp)$/i.test(n))
+          return '<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="'+esc(n)+'"></a>';
+        return '<a class="flink" href="'+esc(u)+'" target="_blank" rel="noopener">📎 '+esc(n)+'</a>';
+      }).join("");
+      return '<div class="card msg">'
+        +'<div class="head"><span><span class="nick">'+esc(m.nick)+'</span>'
+        +'<span class="tag'+(m.type==="Bug"?" bug":"")+'">'+esc(m.type||"其他")+'</span></span>'
+        +'<span class="time">'+fmtTime(m.time)+'</span></div>'
+        +'<div class="text">'+esc(m.text)+'</div>'
+        +(files?'<div class="files">'+files+'</div>':"")
+        +'<div class="ua">UA: '+esc(m.ua)+'</div>'
+        +'<div class="ops"><button class="btn danger" data-del="'+esc(m.id)+'" data-fids="'+esc((m.fileIds||[]).join(","))+'">🗑 删除</button></div>'
+        +'</div>';
+    }).join("")||'<div class="card" style="text-align:center;color:#6f8f80;">还没有留言</div>';
+    document.querySelectorAll("[data-del]").forEach(b=>{
+      b.addEventListener("click",()=>del(b.dataset.del,(b.dataset.fids||"").split(",").filter(Boolean)));
+    });
+    tip("",true);
+  }catch(e){
+    tip("加载失败："+(e&&e.message||e));
+  }
+}
+async function del(id,fileIds){
+  if(!confirm("确定删除这条留言吗？"))return;
+  tip("删除中…",true);
+  try{
+    const a=await getApp();
+    const res=await a.callFunction({name:"msgAdmin",data:{action:"delete",pwd:pwd,id:id,fileIds:fileIds}});
+    const d=res.result||{};
+    if(!d.ok){tip(d.err||"删除失败");return;}
+    tip("已删除",true);
+    loadList();
+  }catch(e){tip("删除失败："+(e&&e.message||e));}
+}
+async function doLogin(){
+  const p=$("pwd").value;
+  if(!p){tip("请输入密码");return;}
+  pwd=p;
+  $("loginBtn").disabled=true;
+  page=1;
+  await loadList();
+  $("loginBtn").disabled=false;
+  if($("tip").className==="ok"){
+    $("loginCard").classList.add("hidden");
+    $("mainCard").classList.remove("hidden");
+  }else{pwd="";}
+}
+$("loginBtn").addEventListener("click",doLogin);
+$("pwd").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+$("refreshBtn").addEventListener("click",()=>loadList());
+$("logoutBtn").addEventListener("click",()=>{
+  pwd="";app=null;page=1;
+  $("mainCard").classList.add("hidden");
+  $("loginCard").classList.remove("hidden");
+  $("pwd").value="";tip("");
+});
+$("prevBtn").addEventListener("click",()=>{if(page>1){page--;loadList();}});
+$("nextBtn").addEventListener("click",()=>{
+  if(page<Math.ceil(total/PAGE_SIZE)){page++;loadList();}
+});
+</script>
+</body>
+</html>

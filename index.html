@@ -506,6 +506,10 @@ footer{
   .finChart text{font-family:-apple-system,"PingFang SC",sans-serif;}
   .finSeal{text-align:center;font-size:13px;color:#b8860b;letter-spacing:2px;margin-top:6px;
     opacity:0;animation:finRise 1s ease 2.6s forwards;}
+  /* ✉️ 留言板：类型选择 tag */
+  .msgType{font-size:12px;padding:4px 10px;margin-right:4px;border-radius:14px;
+    border:1px solid #b7a877;background:#f7f1de;color:#5c5645;cursor:pointer;font-family:inherit;}
+  .msgType.sel{background:#12997a;border-color:#12997a;color:#fff;font-weight:700;}
 </style>
 </head>
 <body data-page-node-id="XrOmY0sEWzRlRjecbRqptu">
@@ -513,6 +517,7 @@ footer{
 <header data-page-node-id="BgowTcDZYF4B9FzEDpvx9i">
   <div data-page-node-id="NhpcL94dIDOEfX2xbH9MHK"><h1 data-page-node-id="Si8jm6nHKd15r6SDiG8Qna">海草床退化模拟：一座城市的选择</h1><span class="sub" data-page-node-id="pw5wBFGLYQ67DOOS3EHPNL">1975 — 2026 · 污水与海草床 · 生态教育互动体验</span></div>
   <div data-page-node-id="W0jr3qvrgyzBKfVt6ibFU2">
+    <button id="btnMsg">✉️ 留言板</button>
     <button id="btnCreation" data-page-node-id="iO1pgAefo3UXmdxxon46FW">🎨 创作历程</button>
     <button id="btnAbout" data-page-node-id="iO1pgAefo3UXmdxxon46FW">ℹ️ 数据说明</button>
   </div>
@@ -586,7 +591,7 @@ footer{
       </div>
     </div>
     <button id="introBtn" data-page-node-id="hnpaRK73d7CoT6QMAhYH3B">开 始 · 标准模式</button>
-    <div class="note" data-page-node-id="eP8FAaCrQHfAz5TH9yFLAF">本作品为严肃生态教育互动体验 · 历史案例数据真实 · 模拟数值为教育演示推演 · <a id="introCreation" data-page-node-id="RtfPCreatJournal">查看创作历程</a> · <a id="introAbout" data-page-node-id="RtfPFalvpupFNGkQVAAl3y">查看数据说明</a></div>
+    <div class="note" data-page-node-id="eP8FAaCrQHfAz5TH9yFLAF">本作品为严肃生态教育互动体验 · 历史案例数据真实 · 模拟数值为教育演示推演 · <a id="introCreation" data-page-node-id="RtfPCreatJournal">查看创作历程</a> · <a id="introAbout" data-page-node-id="RtfPFalvpupFNGkQVAAl3y">查看数据说明</a> · <a id="introMsg">✉️ 给作者留言</a></div>
   </div>
 </div>
 
@@ -2166,6 +2171,119 @@ function openCreationJournalModal(){
   });
   obs.observe(ov,{attributes:true,attributeFilter:["class"]});
 }
+/* ---------------- ✉️ 留言板（玩家 → 作者，腾讯云 CloudBase） ----------------
+   匿名+可选昵称；文件：图片(jpg/png/webp)+文本(txt/json/log)，单个≤10MB，最多3个。
+   健壮性铁律：SDK 加载失败 / ENV_ID 未配置 / 网络失败 → 弹窗内友好降级，
+   绝不 throw 到全局、绝不阻塞游戏本体（作者开通环境后填 ENV_ID 即生效）。 */
+const MSG_ENV_ID="";      /* 作者开通 CloudBase 后填入环境 ID，留空=留言板显示"暂未开通" */
+const MSG_REGION="ap-shanghai";
+const MSG_SDK="https://static.cloudbase.net/cloudbase-js-sdk/2.28.8/cloudbase.full.js";
+let msgApp=null;
+function msgLoadSDK(){return new Promise((ok,no)=>{
+  if(window.cloudbase)return ok();
+  const s=document.createElement("script");
+  s.src=MSG_SDK;s.async=true;
+  s.onload=()=>window.cloudbase?ok():no(new Error("SDK 未就绪"));
+  s.onerror=()=>no(new Error("SDK 加载失败"));
+  document.head.appendChild(s);
+  setTimeout(()=>no(new Error("SDK 加载超时")),12000);
+});}
+async function msgGetApp(){
+  if(msgApp)return msgApp;
+  if(!MSG_ENV_ID)throw new Error("NOT_CONFIGURED");
+  await msgLoadSDK();
+  msgApp=cloudbase.init({env:MSG_ENV_ID,region:MSG_REGION});
+  const auth=typeof msgApp.auth==="function"?msgApp.auth():msgApp.auth;
+  let logged=false;
+  try{logged=!!(auth.hasLoginState&&await auth.hasLoginState());}catch(e){logged=false;}
+  if(!logged){
+    const r=await auth.signInAnonymously();   /* v2：返回 {data,error} */
+    if(r&&r.error)throw r.error;
+  }
+  return msgApp;
+}
+function msgValidateFiles(fs){
+  if(fs.length>3)return "最多上传 3 个文件";
+  for(const f of fs){
+    if(f.size>10*1024*1024)return "「"+f.name+"」超过 10MB";
+    if(!/\.(jpe?g|png|webp|txt|json|log)$/i.test(f.name))return "「"+f.name+"」类型不支持（仅图片/文本）";
+  }
+  return "";
+}
+let msgType="建议";
+function openMsgBoard(){
+  msgType="建议";
+  showModal(`<span class="m-tag">✉️ 留言板</span>
+    <div class="m-title">给作者捎句话</div>
+    <div class="m-body" style="font-size:13px;">
+      <div style="font-size:12px;color:#5c5645;line-height:1.6;margin-bottom:6px;">发现 Bug、有玩法建议、或想聊聊这片海草床——都欢迎。可以附截图/文本（≤10MB × 3 个）帮作者定位问题。</div>
+      <input id="msgNick" maxlength="20" placeholder="昵称（留空 = 匿名游客）" style="width:100%;box-sizing:border-box;padding:8px 10px;margin:2px 0 8px;background:#f7f1de;border:1px solid #b7a877;border-radius:6px;font-size:13px;">
+      <div style="margin-bottom:6px;font-size:12px;">类型：<span id="msgTypes">
+        <button type="button" class="msgType sel" data-t="建议">💡 建议</button>
+        <button type="button" class="msgType" data-t="Bug">🐛 Bug</button>
+        <button type="button" class="msgType" data-t="其他">💬 其他</button></span></div>
+      <textarea id="msgText" maxlength="1000" placeholder="写下你的想法…（1-1000 字）" style="width:100%;box-sizing:border-box;height:96px;padding:8px 10px;background:#f7f1de;border:1px solid #b7a877;border-radius:6px;font-size:13px;resize:vertical;"></textarea>
+      <input id="msgFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.txt,.json,.log" style="margin:8px 0 2px;font-size:12px;">
+      <div id="msgFilesInfo" style="font-size:11px;color:#8a7f60;"></div>
+      <div id="msgTip" style="min-height:20px;color:#a13b2b;font-size:12px;margin-top:4px;"></div>
+    </div>`,
+    [{label:"取 消",fn:()=>closeModal()},
+     {label:"📨 提交留言",primary:true,fn:()=>msgDoSubmit()}],{noType:true});
+  document.querySelectorAll("#msgTypes .msgType").forEach(b=>{
+    b.addEventListener("click",()=>{
+      msgType=b.dataset.t;
+      document.querySelectorAll("#msgTypes .msgType").forEach(x=>x.classList.toggle("sel",x===b));
+    });
+  });
+  const fi=$("msgFiles");
+  fi.addEventListener("change",()=>{
+    const fs=[...fi.files];const err=msgValidateFiles(fs);
+    if(err){fi.value="";$("msgFilesInfo").textContent="";$("msgTip").textContent=err;return;}
+    $("msgTip").textContent="";
+    $("msgFilesInfo").textContent=fs.length?("已选 "+fs.length+" 个文件："+fs.map(f=>f.name).join("、")):"";
+  });
+}
+async function msgDoSubmit(){
+  const tip=$("msgTip");if(!tip)return;
+  const text=($("msgText").value||"").trim();
+  const nick=($("msgNick").value||"").trim().slice(0,20);
+  const fs=[...$("msgFiles").files];
+  if(!text){tip.textContent="留言内容不能为空哦。";return;}
+  const err=msgValidateFiles(fs);
+  if(err){tip.textContent=err;return;}
+  const submitBtns=[...document.querySelectorAll("#mBtns button")].filter(b=>b.textContent.includes("提交"));
+  submitBtns.forEach(b=>b.disabled=true);
+  tip.style.color="#1F7A6E";
+  try{
+    const step=t=>{tip.textContent=t;};
+    const app=await msgGetApp();
+    const fileIds=[],fileNames=[];
+    for(let i=0;i<fs.length;i++){
+      step("📎 上传文件 "+(i+1)+"/"+fs.length+"…");
+      const safe=fs[i].name.replace(/[^\w.\-]/g,"_");
+      const r=await app.uploadFile({
+        cloudPath:"msg/"+Date.now()+"-"+i+"-"+safe,
+        filePath:fs[i]
+      });
+      fileIds.push(r.fileID);fileNames.push(fs[i].name);
+    }
+    step("📨 提交中…");
+    await app.database().collection("messages").add({
+      nick:nick||"匿名游客",type:msgType,text:text,
+      fileIds:fileIds,fileNames:fileNames,time:Date.now(),
+      ua:navigator.userAgent.slice(0,180)
+    });
+    closeModal(()=>{
+      showNews("✉️ 留言已送达","感谢反馈","你的留言已经交到作者手里啦，感谢帮助这片海草床变得更好！",6);
+    });
+  }catch(e){
+    tip.style.color="#a13b2b";
+    tip.textContent=e&&e.message==="NOT_CONFIGURED"
+      ?"留言板暂未开通：作者还没完成云端配置，请稍后再试～"
+      :"发送失败（网络或服务波动），请稍后再试。";
+    submitBtns.forEach(b=>b.disabled=false);
+  }
+}
 function showAbout(){
   showModal(`
     <span class="m-tag">ℹ️ 数据说明</span>
@@ -3588,6 +3706,17 @@ $("buildFab").addEventListener("click",()=>{
   openBuildMenu();
 });
 $("btnAbout").addEventListener("click",showAbout);
+$("btnMsg").addEventListener("click",openMsgBoard);
+$("introMsg").addEventListener("click",e=>{
+  e.stopPropagation();
+  // intro 之上再弹一层（同 introAbout 模式）
+  const ov=$("modalOverlay");ov.style.zIndex=100;
+  openMsgBoard();
+  const obs=new MutationObserver(()=>{
+    if(!ov.classList.contains("show")){obs.disconnect();ov.style.zIndex=50;}
+  });
+  obs.observe(ov,{attributes:true,attributeFilter:["class"]});
+});
 $("btnCreation").addEventListener("click",openCreationJournal);
 $("introCreation").addEventListener("click",e=>{
   e.stopPropagation();

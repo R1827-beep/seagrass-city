@@ -1,0 +1,9 @@
+{
+  "name": "msgAdmin",
+  "version": "1.0.0",
+  "description": "海草床留言板管理云函数（list/delete，密码保护）",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^4.0.0"
+  }
+}
