@@ -132,7 +132,7 @@
   #panel{
     flex:0 0 240px;background:linear-gradient(180deg,rgba(7,20,18,.96),rgba(10,28,25,.96));
     border-left:1px solid rgba(126,200,177,.3);
-    padding:12px;overflow-y:auto;font-size:12px;color:#d8e6de;
+    padding:12px;overflow-y:auto;overflow-anchor:none;font-size:12px;color:#d8e6de;
     box-shadow:inset 6px 0 24px rgba(0,0,0,.35);backdrop-filter:blur(8px);
   }
   #panel h2{font-size:12px;margin:12px 0 6px;color:#8fd8b8;letter-spacing:1.5px;
@@ -3508,7 +3508,12 @@ function updatePanel(){
   const hintTxt=FOCUS
     ?`点击水下画面里的海草、儒艮可以发现隐藏知识。盯住 🧪 污染负荷 与 🌊 海草床覆盖度 两个数字：污染上升 → 水色变浊、鱼群消失、儒艮离场；治理见效极慢——污水处理厂建成后再等 6-8 年，海水才会一点点变清。`
     :`点击水下视角的海草、儒艮，或城市的养殖场，可以发现隐藏知识。每 5 年进行一次城市评级（GDP×40% + 生态×40% + 平衡度×20%），称号与奖励随评级变化；长期三线停滞或生态崩溃将被调离岗位。`;
-  $("panel").innerHTML=`
+  /* 滚动位置保持：面板以 8fps 全量重绘 innerHTML，内容替换瞬间浏览器滚动锚定
+     会重新锚定节点，把用户正在进行的滚动"拽"向新内容（表现为自动跳到底部，
+     scrollTop=0 时无此现象）。重绘前存 scrollTop、重绘后还原，配合 CSS
+     overflow-anchor:none —— 中途翻阅面板不再被自动滚走。 */
+  const panelEl=$("panel"),keepScroll=panelEl.scrollTop;
+  panelEl.innerHTML=`
     <h2>📅 时间</h2>
     <div class="row"><span>当前年份</span><b>${formatYear()}</b></div>
     <div class="row" id="diffRow" style="cursor:pointer" title="点击切换难度模式"><span>难度模式</span><b>${diff().name} ↻</b></div>
@@ -3524,6 +3529,7 @@ function updatePanel(){
     <button class="libBtn" data-act="archiveLib">🗂️ 决策档案库（${S.decisions.length}）</button>
     <div class="row" style="margin-top:8px;font-size:10px;color:#9a927c;"><span>💡 提示</span></div>
     <div style="font-size:10px;color:#9a927c;line-height:1.6;">${hintTxt}</div>`;
+  panelEl.scrollTop=keepScroll;
 }
 function formatYear(){
   const y=Math.floor(S.year);
