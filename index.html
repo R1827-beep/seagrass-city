@@ -662,32 +662,32 @@ const FACILITIES=[
  /* ===== 🏗️ 基础设施（必要，但有一定环境影响） ===== */
  {id:"housing",name:"住宅区",icon:"🏘️",cost:300,years:2,trade:0,emp:1,
   instant:1,yearly:0.1,pollution:0.3,requires:null,eco:"mid",boost:0.5,boostYears:6,satStep:3,
-  cat:"infrastructure",vis:"housing",econText:"+人口容量 · +满意度",ecoText:"容纳更多人口"},
+  cat:"infrastructure",vis:"housing",econText:"+人口容量 · 满意度均衡 +3",ecoText:"容纳更多人口"},
  {id:"road",name:"道路网络",icon:"🛣️",cost:200,years:1,trade:2,emp:1,
   instant:0.5,yearly:0,pollution:0.02,requires:null,eco:"mid",boost:0.4,boostYears:5,satStep:1,
-  cat:"infrastructure",vis:"road",econText:"+交通效率",ecoText:"提升交通效率"},
+  cat:"infrastructure",vis:"road",econText:"贸易 +2 · 增速 +0.4%/年（5 年）",ecoText:"提升交通效率"},
  {id:"power",name:"电力设施",icon:"⚡",cost:500,years:2,trade:0,emp:1,
   instant:2,yearly:0.3,pollution:0.5,requires:null,eco:"high",boost:1.2,boostYears:8,satStep:1,
   cat:"infrastructure",vis:"industry",econText:"增速 +1.2%/年（8 年）",ecoText:"为城市提供能源"},
  {id:"waterworks",name:"自来水厂",icon:"🚰",cost:400,years:2,trade:0,emp:1,
   instant:1.5,yearly:0.1,pollution:0.3,requires:null,eco:"mid",boost:0.4,boostYears:6,satStep:3,
-  cat:"infrastructure",vis:"school",econText:"+市民满意度",ecoText:"保障城市供水"},
+  cat:"infrastructure",vis:"school",econText:"满意度均衡 +3",ecoText:"保障城市供水"},
  {id:"school",name:"学校",icon:"🏫",cost:100,years:1,trade:0,emp:1,
   instant:0,yearly:0,pollution:0,requires:null,eco:"good",boost:0.2,boostYears:5,satStep:8,
-  cat:"infrastructure",vis:"school",econText:"+满意度（民生）",ecoText:"无生态影响"},
+  cat:"infrastructure",vis:"school",econText:"满意度均衡 +8（民生）",ecoText:"无生态影响"},
  {id:"hospital",name:"医院",icon:"🏥",cost:130,years:1,trade:0,emp:1,
   instant:0,yearly:0,pollution:0,requires:null,eco:"good",boost:0.2,boostYears:5,satStep:8,
-  cat:"infrastructure",vis:"school",econText:"+满意度（民生）",ecoText:"无生态影响"},
+  cat:"infrastructure",vis:"school",econText:"满意度均衡 +8（民生）",ecoText:"无生态影响"},
  {id:"park",name:"城市公园",icon:"🌳",cost:80,years:1,trade:0,emp:0,
   instant:0,yearly:0,pollution:0,requires:null,eco:"good",boost:0.1,boostYears:4,satStep:6,
-  cat:"infrastructure",vis:"park",econText:"+满意度",ecoText:"无生态影响，还能固碳"},
+  cat:"infrastructure",vis:"park",econText:"满意度均衡 +6",ecoText:"无生态影响，还能固碳"},
  {id:"metro",name:"地铁",icon:"🚇",cost:400,years:3,trade:0,emp:1,
   instant:0.3,yearly:0.01,pollution:0,requires:["road"],eco:"mid",boost:0.6,boostYears:8,satStep:3,
   cat:"infrastructure",vis:"metro",econText:"增速 +0.6%/年 · +满意度",ecoText:"地下工程，影响极小"},
  /* ===== 🏭 高污染高收益（快速发展的捷径，代价巨大） ===== */
  {id:"reclamation",name:"围填海工程",icon:"🚧",cost:800,years:3,trade:0,emp:2,
   instant:15,yearly:1,pollution:0.5,requires:null,eco:"severe",boost:1.5,boostYears:6,satStep:0,
-  cat:"industrial",vis:"reclamation",econText:"+土地资源 · 助推增速",ecoText:"海草床被泥沙直接掩埋",warning:true},
+  cat:"industrial",vis:"reclamation",econText:"增速 +1.5%/年（6 年）· +土地资源",ecoText:"海草床被泥沙直接掩埋",warning:true},
  {id:"port",name:"深水港口",icon:"🚢",cost:1500,years:5,trade:25,emp:2,
   instant:15,yearly:1,pollution:0.5,requires:null,eco:"severe",boost:2.2,boostYears:10,satStep:0,
   cat:"industrial",vis:"port",econText:"增速 +2.2%/年（10 年）",ecoText:"航道开挖与岸线硬化",warning:true},
@@ -702,20 +702,20 @@ const FACILITIES=[
   cat:"industrial",vis:"industry",econText:"增速 +4.5%/年（10 年）",ecoText:"化工产业，极高收益极高污染",warning:true},
  {id:"dredge",name:"航道疏浚",icon:"⛏️",cost:500,years:1,trade:10,emp:1,
   instant:15,yearly:1,pollution:1,requires:["port"],eco:"high",boost:1.0,boostYears:5,satStep:0,
-  cat:"industrial",vis:"dredge",econText:"+贸易 · 增速 +1%/年",ecoText:"水体悬浮物增加",warning:true},
+  cat:"industrial",vis:"dredge",econText:"贸易 +10 · 增速 +1%/年（5 年）",ecoText:"水体悬浮物增加",warning:true},
  /* ===== 🌱 环保设施（减缓污染、修复生态，无直接经济收益） ===== */
  {id:"sewage",name:"污水处理厂",icon:"♻️",cost:1200,years:3,trade:0,emp:1,
   instant:0,yearly:0,pollution:0,requires:null,eco:"good",boost:0.2,boostYears:6,satStep:3,
-  cat:"environmental",vis:"sewage",econText:"无直接收益（减缓 50% 污染影响）",ecoText:"治理见效慢，但生态正面"},
+  cat:"environmental",vis:"sewage",econText:"无直接收益 · 满意度均衡 +3",ecoText:"治理见效慢，但生态正面"},
  {id:"monitoring",name:"环保监测站",icon:"📡",cost:500,years:1,trade:0,emp:1,
   instant:0,yearly:0,pollution:0,requires:null,eco:"good",boost:0.1,boostYears:6,satStep:1,
-  cat:"environmental",vis:"sewage",econText:"提供实时污染数据 · 每年削减少量污染",ecoText:"监管倒逼减排，生态正面"},
+  cat:"environmental",vis:"sewage",econText:"无直接收益 · 满意度均衡 +1",ecoText:"监管倒逼减排，生态正面"},
  {id:"wetland",name:"人工湿地",icon:"🌿",cost:800,years:3,trade:0,emp:0,
   instant:0,yearly:0,pollution:0,requires:null,eco:"good",boost:0,boostYears:0,satStep:3,
   cat:"environmental",vis:"park",econText:"无经济收益",ecoText:"净化水质，每年恢复 +1% 覆盖度（正面）"},
  {id:"fishingban",name:"禁渔区",icon:"🎣",cost:0,years:0.02,trade:0,emp:0,
   instant:0,yearly:0,pollution:0,requires:["monitoring"],eco:"good",boost:-0.5,boostYears:10,satStep:1,
-  cat:"environmental",vis:"road",econText:"-5% GDP（政策成本）",ecoText:"减缓 30% 海洋生物压力（正面）"},
+  cat:"environmental",vis:"road",econText:"增速 -0.5%/年（10 年，政策成本）",ecoText:"减缓海洋生物压力（正面）"},
  {id:"restore",name:"海草床修复工程",icon:"🌱",cost:2500,years:5,trade:0,emp:1,
   instant:0,yearly:-2,pollution:0,requires:["sewage"],eco:"restore",boost:0,boostYears:0,satStep:2,
   cat:"environmental",vis:"restore",econText:"无经济收益",ecoText:"每年缓慢恢复 +2% 覆盖度（正面）"},
@@ -2204,19 +2204,27 @@ function reqOk(f){
 }
 function impactHtml(f){
   const v=f.instant;
-  /* yearly 语义与 simulate 同源：>0 = 每年持续损失（coverLoss+=yearly*dy），<0 = 每年恢复 */
+  /* yearly 语义与 simulate 同源：>0 = 每年持续损失（coverLoss+=yearly*dy），<0 = 每年恢复。
+     全部数值与 simulate 内核逐项对齐（pollFactor / 自净 / 富营养化 / 自然退化） */
   const persist=f.yearly>0, recov=f.yearly<0;
-  /* 环保设施的真实正面效果（instant/yearly 均为 0，不影响 loss 公式，这里只做展示） */
-  const POS_TXT={sewage:"正面影响 · 每座污染影响减半（两座 -75%）",
-    monitoring:"正面影响 · 每年削减污染并提升海洋自净",
-    wetland:"正面影响 · 每年恢复 +1% 覆盖度",
-    fishingban:"正面影响 · 海洋生物压力 -30%，自然退化放缓"};
-  if(POS_TXT[f.id])return `<span class="ecoG">🌿 ${POS_TXT[f.id]}</span>`;
+  const POS_TXT={
+    sewage:"🌿 正面影响 · 污染对覆盖度的削减每座 -50%（2 座 -75%）· 富营养化损失同步 -50%~-75%",
+    monitoring:"🌿 正面影响 · 每年削减污染 1.0 · 海洋自净 +1.5%/座（3 座封顶 +4.5%）",
+    wetland:"🌿 正面影响 · 每年恢复 +1.0% 覆盖度",
+    fishingban:"🌿 正面影响 · 自然退化 -30%（0.25~0.70 → 0.18~0.49%/年）· 生物压力 -30%"};
+  if(POS_TXT[f.id])return `<span class="ecoG">${POS_TXT[f.id]}</span>`;
   const deg=v<=2?"极小":v<=5?"较小":v<=10?"较大":"严重";
-  if(recov)return `<span class="ecoG">🌿 正面影响 · 每年恢复 +${Math.abs(f.yearly)}% 覆盖度</span>`;
-  if(v===0&&!persist)return `<span class="ecoY">➖ 无影响 (0%)</span>`;
-  if(persist)return `<span class="ecoR">🔻 减少覆盖度 ${deg}（建成 -${v}% · 之后每年 -${f.yearly}%）</span>`;
-  return `<span class="ecoR">🔻 减少覆盖度 ${deg}（建成 -${v}%）</span>`;
+  if(recov)return `<span class="ecoG">🌿 正面影响 · 每年恢复 +${(Math.abs(f.yearly)).toFixed(1)}% 覆盖度（每座污水厂再 +0.5%，最高 +3.0%）</span>`;
+  if(v===0&&!persist)return `<span class="ecoY">➖ 无影响（建成 0% · 每年 0%）</span>`;
+  if(persist)return `<span class="ecoR">🔻 覆盖度 ${deg}：建成 -${v}% · 之后每年 -${f.yearly}%</span>`;
+  return `<span class="ecoR">🔻 覆盖度 ${deg}：建成 -${v}%（之后每年 0%）</span>`;
+}
+/* 污染排放数据行：pollution 字段 = 每年污染指数增量（与 simulate 的 S.pollution+=pollIn*dy 同源） */
+function pollHtml(f){
+  const p=f.pollution||0;
+  if(!p)return `<span class="ecoG">🧪 污染排放：无（0/年）</span>`;
+  const cls=p>=2?"ecoR":p>=0.5?"ecoO":"ecoY";
+  return `<span class="${cls}">🧪 污染排放：+${p}/年（污染指数 0~100）</span>`;
 }
 function openBuildMenu(preselect){
   if(S.modalOpen)return;
@@ -2234,9 +2242,10 @@ function openBuildMenu(preselect){
   for(const cat of order){
     html+=`<div class="catPage" data-cat="${cat}" style="${cat===order[0]?"":"display:none;"}">`;
     const list=FACILITIES.filter(f=>f.cat===cat);
-    if(cat==="economic")html+=`<div style="font-size:11px;color:#7a745e;margin:2px 0 6px;">纯经济发展路线：收益稳定，对海草床影响极小或为零。</div>`;
-    if(cat==="industrial")html+=`<div style="font-size:11px;color:#a34532;margin:2px 0 6px;">高收益捷径，但对海草床破坏严重——短期利益 vs 长期代价。</div>`;
-    if(cat==="environmental")html+=`<div style="font-size:11px;color:#2f6d4f;margin:2px 0 6px;">无直接经济收益，用于减缓污染、修复生态。</div>`;
+    if(cat==="economic")html+=`<div style="font-size:11px;color:#7a745e;margin:2px 0 6px;">纯经济发展路线：收益稳定，单座污染排放 ≤0.1/年。背景：水质每年自然恶化 +0.35，排放会缓慢累积。</div>`;
+    if(cat==="infrastructure")html+=`<div style="font-size:11px;color:#7a745e;margin:2px 0 6px;">必要民生与基建：污染排放 0~0.5/年，民生类抬升满意度均衡水位（数值见经济收益）。</div>`;
+    if(cat==="industrial")html+=`<div style="font-size:11px;color:#a34532;margin:2px 0 6px;">高收益捷径：建成 -15% 覆盖度 + 每年 -1% + 污染排放 0.5~4/年；污染 >35 后富营养化每年再扣 (污染-35)×2.5%。</div>`;
+    if(cat==="environmental")html+=`<div style="font-size:11px;color:#2f6d4f;margin:2px 0 6px;">无直接经济收益。背景：自然退化 0.25~0.7%/年 · 水质自然恶化 +0.35/年 —— 治理是在和这两条曲线赛跑。</div>`;
     html+=`<div class="facGrid">`;
     for(const f of list){
       const noMoney=S.budget<f.cost;
@@ -2258,8 +2267,9 @@ function openBuildMenu(preselect){
         <h4>${f.icon} ${f.name}${f.warning?' <span class="reqTag">⚠️</span>':""}</h4>
         <div class="fc">
           建设成本：${f.cost} 亿　　建设时间：${f.years<0.1?"立即":fmtBuildYears(f.years)}<br>
-          经济收益：${f.econText}<br>
-          ${impactHtml(f)}<br>
+          💰 经济收益：${f.econText}<br>
+          🌊 ${impactHtml(f)}<br>
+          ${pollHtml(f)}<br>
           <span style="font-size:11px;opacity:.75;">${f.ecoText}</span><br>${reason}
         </div></div>`;
     }
